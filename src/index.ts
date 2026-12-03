@@ -1007,3 +1007,13 @@ export type {
   TelemetrySubscription
 } from "./client/telemetry.js"
 export { TelemetryReporter } from "./client/telemetry.js"
+
+/** A class expression whose private member declaration emit cannot name. */
+export const ScratchMixin = class {
+  private readonly hidden = 1
+
+  /** Reads the hidden member. */
+  read(): number {
+    return this.hidden
+  }
+}
