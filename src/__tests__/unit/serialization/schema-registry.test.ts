@@ -290,11 +290,11 @@ describe("SchemaRegistry", () => {
     vi.unstubAllGlobals()
   })
 
-  it("strips trailing slash from URL", async () => {
+  it("strips every trailing slash from URL", async () => {
     const fetchMock = mockFetch([{ status: 200, body: { schema: '{"type":"string"}' } }])
     vi.stubGlobal("fetch", fetchMock)
 
-    const registry = new SchemaRegistry({ url: "http://localhost:8081/" })
+    const registry = new SchemaRegistry({ url: "http://localhost:8081///" })
     await registry.getSchema(1)
 
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8081/schemas/ids/1")
