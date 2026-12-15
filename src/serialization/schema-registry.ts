@@ -180,6 +180,15 @@ export function decodeWireFormatHeader(data: Uint8Array): { schemaId: number; of
 /** @internal Retriable HTTP status codes. */
 const RETRIABLE_STATUS_CODES = new Set([408, 429, 500, 502, 503, 504])
 
+// A loop, not /\/+$/, which backtracks quadratically on a long run of slashes.
+function trimTrailingSlashes(url: string): string {
+  let end = url.length
+  while (end > 0 && url[end - 1] === "/") {
+    end--
+  }
+  return url.slice(0, end)
+}
+
 /**
  * Confluent Schema Registry client.
  *
@@ -200,8 +209,7 @@ export class SchemaRegistry {
   private readonly subjectVersionCache = new Map<string, RegisteredSchema>()
 
   constructor(config: SchemaRegistryConfig) {
-    // Strip trailing slash
-    this.baseUrl = config.url.replace(/\/+$/, "")
+    this.baseUrl = trimTrailingSlashes(config.url)
     if (config.auth) {
       const credentials = `${config.auth.username}:${config.auth.password}`
       this.authHeader = `Basic ${btoa(credentials)}`
