@@ -97,6 +97,20 @@ describe("createBunSocketFactory", () => {
       )
     })
 
+    it("uses Bun.connect when given no connect function", async () => {
+      if (!("Bun" in globalThis)) {
+        vi.stubGlobal("Bun", { connect: connectMock })
+      } else {
+        vi.spyOn(Bun, "connect").mockImplementation(bunConnectFn)
+      }
+      try {
+        await createBunSocketFactory()(buildConnectOptions({ host: "broker-2" }))
+        expect(connectMock).toHaveBeenCalledWith(expect.objectContaining({ hostname: "broker-2" }))
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
     it("returns a KafkaSocket with write and close methods", async () => {
       const factory = createBunSocketFactory(bunConnectFn)
       const socket = await factory(buildConnectOptions())
