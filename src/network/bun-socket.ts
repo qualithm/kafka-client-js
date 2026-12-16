@@ -16,6 +16,9 @@ import type { KafkaSocket, SocketConnectOptions, SocketFactory } from "./socket.
 /**
  * Create a {@link SocketFactory} that uses `Bun.connect()` for TCP/TLS.
  *
+ * @param connect - Called in place of `Bun.connect`, with the same options
+ * @returns The socket factory
+ *
  * @example
  * ```ts
  * import { KafkaConnection } from "@qualithm/kafka-client"
@@ -28,9 +31,13 @@ import type { KafkaSocket, SocketConnectOptions, SocketFactory } from "./socket.
  * })
  * ```
  */
-export function createBunSocketFactory(connect?: typeof Bun.connect): SocketFactory {
+export function createBunSocketFactory(
+  // Not `typeof Bun.connect`: that puts a Bun global in the published types, which then fail to
+  // check in a project without Bun's own.
+  connect?: (options: never) => Promise<unknown>
+): SocketFactory {
   return async (options: SocketConnectOptions): Promise<KafkaSocket> =>
-    connectBunSocket(options, connect ?? Bun.connect)
+    connectBunSocket(options, (connect ?? Bun.connect) as typeof Bun.connect)
 }
 
 /** @internal */
