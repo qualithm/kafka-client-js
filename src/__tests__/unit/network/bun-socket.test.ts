@@ -98,7 +98,7 @@ describe("createBunSocketFactory", () => {
     })
 
     it("uses Bun.connect when given no connect function", async () => {
-      if (process.versions.bun === undefined) {
+      if (!("Bun" in globalThis)) {
         vi.stubGlobal("Bun", { connect: connectMock })
       } else {
         vi.spyOn(Bun, "connect").mockImplementation(bunConnectFn)
