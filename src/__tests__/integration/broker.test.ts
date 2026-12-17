@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import { createKafka, type Kafka } from "../../client/kafka"
 import type { ConsumerRecord } from "../../messages"
-import { getBroker, getSocketFactory, isKafkaAvailable } from "./setup"
+import { getBroker, getSocketFactory, isKafkaAvailable, newTopicRetry } from "./setup"
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -157,7 +157,7 @@ describe("produce and consume", () => {
     })
 
     // Produce messages
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     const result = await producer.send(topicName, [
       { key: encoder.encode("key-1"), value: encoder.encode("value-1") },
       { key: encoder.encode("key-2"), value: encoder.encode("value-2") }

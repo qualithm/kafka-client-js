@@ -23,7 +23,8 @@ import {
   getSaslScram256Config,
   getSaslScram512Config,
   getSocketFactory,
-  isSaslBrokerAvailable
+  isSaslBrokerAvailable,
+  newTopicRetry
 } from "./setup"
 
 const encoder = new TextEncoder()
@@ -87,7 +88,7 @@ describe("SASL/PLAIN authentication", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     const result = await producer.send(topicName, [
       { key: encoder.encode("plain-key"), value: encoder.encode("plain-value") }
     ])
@@ -175,7 +176,7 @@ describe("SASL/SCRAM-SHA-256 authentication", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     const result = await producer.send(topicName, [
       { key: encoder.encode("scram256-key"), value: encoder.encode("scram256-value") }
     ])
@@ -263,7 +264,7 @@ describe("SASL/SCRAM-SHA-512 authentication", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     const result = await producer.send(topicName, [
       { key: encoder.encode("scram512-key"), value: encoder.encode("scram512-value") }
     ])
