@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { KafkaAdmin } from "../../client/admin"
 import { createKafka, type Kafka } from "../../client/kafka"
 import type { ConsumerRecord } from "../../messages"
-import { getBroker, getSocketFactory, isKafkaAvailable, uniqueTopic } from "./setup"
+import { getBroker, getSocketFactory, isKafkaAvailable, newTopicRetry, uniqueTopic } from "./setup"
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -59,6 +59,7 @@ describe("transactional producer", () => {
     })
 
     const producer = kafka!.producer({
+      retry: newTopicRetry,
       transactionalId: `txn-commit-${String(Date.now())}`
     })
 
@@ -106,6 +107,7 @@ describe("transactional producer", () => {
 
     // Produce an aborted message — should succeed without errors
     const abortProducer = kafka!.producer({
+      retry: newTopicRetry,
       transactionalId: `txn-abort-${String(Date.now())}`
     })
     abortProducer.beginTransaction()
@@ -117,6 +119,7 @@ describe("transactional producer", () => {
 
     // Produce a committed message after the abort
     const commitProducer = kafka!.producer({
+      retry: newTopicRetry,
       transactionalId: `txn-abort-commit-${String(Date.now())}`
     })
     commitProducer.beginTransaction()
@@ -161,6 +164,7 @@ describe("transactional producer", () => {
     })
 
     const producer = kafka!.producer({
+      retry: newTopicRetry,
       transactionalId: `txn-multi-${String(Date.now())}`
     })
 
