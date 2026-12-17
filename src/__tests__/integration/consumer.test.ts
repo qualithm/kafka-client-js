@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { KafkaAdmin } from "../../client/admin"
 import { createKafka, type Kafka } from "../../client/kafka"
 import type { ConsumerRecord } from "../../messages"
-import { getBroker, getSocketFactory, isKafkaAvailable, uniqueTopic } from "./setup"
+import { getBroker, getSocketFactory, isKafkaAvailable, newTopicRetry, uniqueTopic } from "./setup"
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -289,7 +289,7 @@ describe("consumer offset management", () => {
     })
 
     // Produce 4 messages
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     await producer.send(topicName, [
       { key: null, value: encoder.encode("msg-0") },
       { key: null, value: encoder.encode("msg-1") },
@@ -357,7 +357,7 @@ describe("consumer offset management", () => {
     })
 
     // Produce before consumer starts
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     await producer.send(topicName, [
       { key: null, value: encoder.encode("pre-existing-1") },
       { key: null, value: encoder.encode("pre-existing-2") }

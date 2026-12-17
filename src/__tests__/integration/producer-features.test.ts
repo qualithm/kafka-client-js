@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { KafkaAdmin } from "../../client/admin"
 import { createKafka, type Kafka } from "../../client/kafka"
 import type { ConsumerRecord } from "../../messages"
-import { getBroker, getSocketFactory, isKafkaAvailable, uniqueTopic } from "./setup"
+import { getBroker, getSocketFactory, isKafkaAvailable, newTopicRetry, uniqueTopic } from "./setup"
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -56,7 +56,7 @@ describe("message headers", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     await producer.send(topicName, [
       {
         key: encoder.encode("h-key"),
@@ -146,7 +146,7 @@ describe("tombstone messages", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer()
+    const producer = kafka!.producer({ retry: newTopicRetry })
     await producer.send(topicName, [{ key: encoder.encode("delete-me"), value: null }])
     await producer.close()
 

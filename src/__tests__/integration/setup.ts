@@ -118,3 +118,9 @@ let topicCounter = 0
 export function uniqueTopic(prefix = "test"): string {
   return `${prefix}-${String(Date.now())}-${String(++topicCounter)}`
 }
+
+/**
+ * Retries for producers that write to a topic the test has just created. The broker answers
+ * NOT_LEADER_OR_FOLLOWER until the partition has a leader, and a producer doesn't retry by default.
+ */
+export const newTopicRetry = { maxRetries: 5 } as const

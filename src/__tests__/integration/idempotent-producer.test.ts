@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import type { KafkaAdmin } from "../../client/admin"
 import { createKafka, type Kafka } from "../../client/kafka"
 import type { ConsumerRecord } from "../../messages"
-import { getBroker, getSocketFactory, isKafkaAvailable, uniqueTopic } from "./setup"
+import { getBroker, getSocketFactory, isKafkaAvailable, newTopicRetry, uniqueTopic } from "./setup"
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -66,7 +66,7 @@ describe("idempotent producer", () => {
       return
     }
 
-    const producer = kafka!.producer({ idempotent: true })
+    const producer = kafka!.producer({ idempotent: true, retry: newTopicRetry })
     const results = await producer.send(topicName, [
       { key: encoder.encode("idem-1"), value: encoder.encode("value-1") },
       { key: encoder.encode("idem-2"), value: encoder.encode("value-2") },
@@ -87,7 +87,7 @@ describe("idempotent producer", () => {
       return
     }
 
-    const producer = kafka!.producer({ idempotent: true })
+    const producer = kafka!.producer({ idempotent: true, retry: newTopicRetry })
 
     const result1 = await producer.send(topicName, [
       { key: encoder.encode("seq-1"), value: encoder.encode("batch-1-msg") }
@@ -113,7 +113,7 @@ describe("idempotent producer", () => {
       timeoutMs: 30000
     })
 
-    const producer = kafka!.producer({ idempotent: true })
+    const producer = kafka!.producer({ idempotent: true, retry: newTopicRetry })
     await producer.send(idemTopic, [
       { key: encoder.encode("k1"), value: encoder.encode("v1") },
       { key: encoder.encode("k2"), value: encoder.encode("v2") }
